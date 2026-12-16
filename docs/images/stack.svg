@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" role="img">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#b88d6d"/>
+      <stop offset="1" stop-color="#554138"/>
+    </linearGradient>
+    <linearGradient id="sheet" x2=".1" y2="1">
+      <stop stop-color="#fffaf0"/>
+      <stop offset="1" stop-color="#e7d8c0"/>
+    </linearGradient>
+    <filter id="shadow" x="-.3" y="-.3" width="1.6" height="1.7">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="12"/>
+      <feOffset dy="14"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".36"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h900v600H0z"/>
+  <path fill="#d9b795" opacity=".16" d="M0 90h900v13H0zm0 190h900v18H0zm0 205h900v12H0z"/>
+  <g filter="url(#shadow)">
+    <path fill="#d2c2a8" d="m105 382 512-66 132 103-510 72z"/>
+    <path fill="#f3e7d1" d="m111 344 506-65 132 102-512 67z"/>
+    <path fill="#d8c8ad" d="m122 302 495-64 132 103-506 64z"/>
+    <path fill="url(#sheet)" d="m128 260 490-63 132 102-495 64z"/>
+    <path fill="#c94d40" d="m180 280 1 4 86-11-1-4zm0 17 1 4 119-15-1-4z" opacity=".8"/>
+    <path fill="none" stroke="#8394ad" stroke-width="3" opacity=".55" d="m306 256 298-38m-293 53 326-42m-319 58 287-37m-270 76 310-40m-306 56 280-36"/>
+  </g>
+  <g transform="rotate(-18 700 160)">
+    <rect x="681" y="35" width="28" height="238" rx="14" fill="#c4473e"/>
+    <path d="M681 35q14-46 28 0" fill="#e1c49b"/>
+    <path d="M681 273h28l-14 40z" fill="#d8c29e"/>
+  </g>
+  <circle cx="765" cy="432" r="52" fill="#2e6b4f" opacity=".9"/>
+  <path d="m741 432 17 17 33-38" fill="none" stroke="#faf7f1" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

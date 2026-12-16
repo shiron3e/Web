@@ -1,0 +1,20 @@
+# Секреты нельзя отправлять в GitHub
+.env
+.env.*
+!.env.example
+
+# Зависимости и сборки
+node_modules/
+.next/
+out/
+dist/
+coverage/
+tsconfig.tsbuildinfo
+next-env.d.ts
+
+# Служебные файлы
+.DS_Store
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*

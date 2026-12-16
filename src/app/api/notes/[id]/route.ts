@@ -1,19 +1,48 @@
-import { and, eq } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { notes } from "@/db/schema";
-import { getCurrentUser } from "@/lib/auth";
+import { explanations, notes, questions } from "@/db/schema";
+import { requireUser } from "@/lib/auth";
 
-export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string }> }) {
-  const user = await getCurrentUser();
-  if (!user) return Response.json({ ok: false, error: "Сессия истекла." }, { status: 401 });
-  const { id } = await ctx.params;
-  const noteId = Number(id);
-  if (!Number.isFinite(noteId)) return Response.json({ ok: false, error: "Нет такого конспекта." }, { status: 400 });
+type Params = { params: Promise<{ id: string }> };
 
-  const rows = await db
-    .delete(notes)
-    .where(and(eq(notes.id, noteId), eq(notes.userId, user.id)))
-    .returning({ id: notes.id });
-  if (!rows.length) return Response.json({ ok: false, error: "Конспект не найден." }, { status: 404 });
+export async function GET(_req: Request, { params }: Params) {
+  const { user, error } = await requireUser();
+  if (!user) return error!;
+  const id = Number((await params).id);
+
+  const [note] = await db
+    .select()
+    .from(notes)
+    .where(eq(notes.id, id))
+    .limit(1);
+  if (!note || note.userId !== user.id) {
+    return Response.json({ error: "Конспект не найден" }, { status: 404 });
+  }
+
+  const [exp] = await db
+    .select()
+    .from(explanations)
+    .where(eq(explanations.noteId, id))
+    .orderBy(desc(explanations.createdAt))
+    .limit(1);
+
+  const qs = await db
+    .select()
+    .from(questions)
+    .where(eq(questions.noteId, id))
+    .orderBy(asc(questions.ord), asc(questions.id));
+
+  return Response.json({ note, explanation: exp ?? null, questions: qs });
+}
+
+export async function DELETE(_req: Request, { params }: Params) {
+  const { user, error } = await requireUser();
+  if (!user) return error!;
+  const id = Number((await params).id);
+  const [note] = await db.select().from(notes).where(eq(notes.id, id)).limit(1);
+  if (!note || note.userId !== user.id) {
+    return Response.json({ error: "Не найдено" }, { status: 404 });
+  }
+  await db.delete(notes).where(eq(notes.id, id));
   return Response.json({ ok: true });
 }

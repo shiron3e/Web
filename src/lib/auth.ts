@@ -1,67 +1,68 @@
-import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "crypto";
+import { scryptSync, randomBytes, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
-import { eq } from "drizzle-orm";
+import { and, eq, gt } from "drizzle-orm";
 import { db } from "@/db";
-import { users, type User } from "@/db/schema";
+import { sessions, users } from "@/db/schema";
 
-const COOKIE = "pole_sid";
-const SECRET = process.env.SESSION_SECRET || "pole-session-secret-v1";
-const MAX_AGE = 60 * 60 * 24 * 30;
+const COOKIE = "konspekt_session";
+const DAY = 24 * 60 * 60 * 1000;
 
-export function hashPassword(password: string): string {
-  const salt = randomBytes(16).toString("hex");
-  const hash = scryptSync(password, salt, 64).toString("hex");
-  return `${salt}:${hash}`;
+export function hashPassword(password: string, salt?: string) {
+  const s = salt ?? randomBytes(16).toString("hex");
+  const hash = scryptSync(password, s, 64).toString("hex");
+  return { salt: s, hash };
 }
 
-export function verifyPassword(password: string, stored: string): boolean {
-  const [salt, hash] = stored.split(":");
-  if (!salt || !hash) return false;
-  const calc = scryptSync(password, salt, 64);
-  const expected = Buffer.from(hash, "hex");
-  return expected.length === calc.length && timingSafeEqual(expected, calc);
+export function verifyPassword(password: string, salt: string, hash: string) {
+  const { hash: candidate } = hashPassword(password, salt);
+  const a = Buffer.from(candidate, "hex");
+  const b = Buffer.from(hash, "hex");
+  return a.length === b.length && timingSafeEqual(a, b);
 }
 
-function sign(value: string): string {
-  return createHmac("sha256", SECRET).update(value).digest("hex").slice(0, 40);
-}
-
-export async function createSession(userId: number): Promise<void> {
-  const payload = `${userId}.${Date.now() + MAX_AGE * 1000}`;
+export async function createSession(userId: number) {
+  const token = randomBytes(32).toString("hex");
+  await db.insert(sessions).values({
+    token,
+    userId,
+    expiresAt: new Date(Date.now() + 14 * DAY),
+  });
   const store = await cookies();
-  store.set(COOKIE, `${payload}.${sign(payload)}`, {
+  store.set(COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
     path: "/",
-    maxAge: MAX_AGE,
+    maxAge: 14 * 24 * 60 * 60,
   });
 }
 
-export async function destroySession(): Promise<void> {
+export async function destroySession() {
   const store = await cookies();
-  store.delete(COOKIE);
-}
-
-export async function getSessionUserId(): Promise<number | null> {
-  try {
-    const store = await cookies();
-    const raw = store.get(COOKIE)?.value;
-    if (!raw) return null;
-    const parts = raw.split(".");
-    if (parts.length !== 3) return null;
-    const [uid, exp, sig] = parts;
-    if (sign(`${uid}.${exp}`) !== sig) return null;
-    if (Number(exp) < Date.now()) return null;
-    const id = Number(uid);
-    return Number.isFinite(id) ? id : null;
-  } catch {
-    return null;
+  const token = store.get(COOKIE)?.value;
+  if (token) {
+    await db.delete(sessions).where(eq(sessions.token, token));
+    store.delete(COOKIE);
   }
 }
 
-export async function getCurrentUser(): Promise<User | null> {
-  const id = await getSessionUserId();
-  if (!id) return null;
-  const rows = await db.select().from(users).where(eq(users.id, id)).limit(1);
-  return rows[0] || null;
+export async function currentUser() {
+  const store = await cookies();
+  const token = store.get(COOKIE)?.value;
+  if (!token) return null;
+  const [row] = await db
+    .select({ user: users, exp: sessions.expiresAt })
+    .from(sessions)
+    .innerJoin(users, eq(sessions.userId, users.id))
+    .where(and(eq(sessions.token, token), gt(sessions.expiresAt, new Date())))
+    .limit(1);
+  if (!row) return null;
+  return row.user;
+}
+
+export async function requireUser() {
+  const user = await currentUser();
+  if (!user) {
+    return { user: null, error: Response.json({ error: "Не авторизован" }, { status: 401 }) };
+  }
+  return { user, error: null };
 }
