@@ -1,0 +1,126 @@
+/* Modal forms */
+.dialog {
+  position: fixed; inset: 0; padding: 0; margin: auto; color: var(--ink); background: white;
+  border: 0; border-radius: 23px; width: min(450px, calc(100vw - 32px));
+  max-width: none; max-height: calc(100dvh - 40px); outline: 0; overflow: auto; overscroll-behavior: contain;
+  box-shadow: 0 30px 110px #100d3550;
+}
+.dialog[open] { animation: appear .17s ease-out; }
+.dialog::backdrop { background: #1a153f55; backdrop-filter: blur(4px); }
+.dialog-body { padding: 29px 30px 30px; }
+.dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+.dialog-head h2 { font-size: 25px; font-weight: 690; letter-spacing: -.037em; }
+.close-button { margin-right: -6px; color: var(--muted); background: #f6f7fa; border-radius: 50%; }
+.dialog-intro { font-size: 15px; line-height: 1.55; color: var(--sub); margin-top: -9px; margin-bottom: 24px; overflow-wrap: anywhere; }
+.form { display: flex; flex-direction: column; gap: 18px; }
+.field { display: flex; flex-direction: column; gap: 8px; font-weight: 575; line-height: 1.35; font-size: 14px; min-width: 0; }
+.field input:not([type='file']), .field select, .field textarea {
+  display: block; border: 1px solid #dedfe9; border-radius: 11px; background: #fff;
+  width: 100%; height: 45px; padding: 11px 13px; font-weight: 430; font-size: 15px; color: var(--ink);
+  outline: none; transition: border-color .16s, box-shadow .16s;
+}
+.field input::placeholder, .field textarea::placeholder { color: #9194a8; opacity: 1; }
+.field input:not([type='file']):focus, .field textarea:focus, .field select:focus { border-color: #ab97ff; box-shadow: 0 0 0 3px #8156f512; }
+.select-wrap, .password-wrap { position: relative; }
+.select-wrap select { appearance: none; padding-right: 34px; cursor: pointer; text-overflow: ellipsis; }
+.select-wrap svg, .password-wrap button { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.select-wrap svg { pointer-events: none; }
+.password-wrap button svg { width: 18px; height: 18px; }
+.field .password-wrap input { padding-right: 43px; }
+.check-field { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; color: var(--sub); }
+.check-field input { width: 17px; height: 17px; cursor: pointer; accent-color: var(--primary); }
+.form-switch { text-align: center; color: var(--muted); font-size: 14px; }
+.form-switch .link-btn { margin-left: 3px; }
+.auth-caution { font-size: 13px; color: var(--sub); line-height: 1.45; }
+.form-error, .editor-hint { display: flex; align-items: flex-start; gap: 9px; padding: 12px 14px; border-radius: 11px; font-size: 13.5px; line-height: 1.5; }
+.form-error { background: #fff2f3; color: #b93448; }
+.form-error svg, .editor-hint svg { flex-shrink: 0; margin-top: 1px; }
+.editor-hint { background: #f6f4ff; color: #675880; }
+.editor-hint svg { color: var(--primary); }
+.form-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+.dialog-body > .form-error + .form-actions { margin-top: 18px; }
+.editor-dialog { width: min(680px, calc(100vw - 32px)); }
+.editor-fields { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(190px, 1fr); gap: 14px; }
+.textarea-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.field textarea { height: clamp(154px, 23vh, 220px); min-height: 135px; max-height: 50vh; resize: vertical; line-height: 1.56; padding: 13px 14px; }
+.field textarea:read-only { background: #fafafd; }
+.document-import { min-width: 0; }
+.file-zone { display: flex; align-items: center; gap: 10px; padding: 0 15px; min-height: 72px; border-radius: 13px; border: 1px dashed #c4b6fb; background: #faf9ff; transition: background-color .16s, border-color .16s; }
+.file-zone:has(.choose-file:hover), .file-zone.dragging { border-color: var(--primary); background: #f3efff; }
+.file-zone.dragging > * { pointer-events: none; }
+.file-zone.chosen-file, .file-zone.processing { border-style: solid; border-color: #e4defc; }
+.choose-file { display: flex; flex: 1; gap: 12px; align-items: center; min-width: 0; text-align: left; align-self: stretch; padding-block: 10px; border-radius: 9px; }
+.file-symbol { display: grid; place-items: center; height: 39px; width: 39px; border-radius: 11px; background: #ece7ff; color: var(--primary); flex-shrink: 0; }
+.file-symbol svg { width: 21px; height: 21px; stroke-width: 1.85; }
+.file-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; color: #72758c; line-height: 1.35; }
+.file-copy strong { color: var(--purple-text); font-size: 14.5px; font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.chosen-file .file-copy strong { color: var(--ink); }
+.file-copy .progress-meter { height: 4px; margin-top: 5px; background: #e9e4fc; }
+.replace-icon { color: var(--muted); }
+.choose-file:hover .replace-icon { color: var(--purple-text); }
+.range-toggle { font-size: 13px; flex-shrink: 0; padding: 7px 0 7px 10px; }
+.range-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
+.pdf-range, .pdf-range label { display: flex; align-items: center; }
+.pdf-range { gap: 13px; margin-top: 10px; }
+.pdf-range label { gap: 8px; color: var(--sub); font-size: 14px; }
+.pdf-range input { border: 1px solid var(--border); width: 70px; min-height: 35px; border-radius: 9px; padding: 4px 8px; outline-color: var(--primary); }
+.pdf-range button { font-size: 13px; height: 35px; border-radius: 9px; padding: 0 13px; gap: 6px; }
+.page-picker { margin-top: 22px; }
+.page-picker h3 { font-size: 18px; letter-spacing: -.022em; }
+.page-picker p { margin-top: 6px; max-width: 480px; color: var(--sub); line-height: 1.5; font-size: 14px; }
+.page-picker .pdf-range { margin-top: 20px; align-items: center; gap: 16px; }
+.page-picker .pdf-range input { width: 84px; min-height: 43px; font-size: 16px; padding-inline: 12px; }
+.page-picker .pdf-range button { margin-left: auto; height: 43px; gap: 10px; padding: 0 17px; font-size: 14px; border-radius: 11px; }
+.document-import .form-error, .ocr-notice { margin-top: 9px; }
+@media (max-width: 550px) {
+  .page-picker .pdf-range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .page-picker .pdf-range button { grid-column: 1 / -1; width: 100%; }
+  .page-picker .pdf-range button svg { display: block; }
+  .page-picker .pdf-range input { width: 100%; min-width: 0; }
+  .page-picker h3 { font-size: 17px; }
+}
+.ocr-notice { font-size: 13px; color: var(--sub); }
+@media (max-width: 540px) {
+  .file-zone { padding-inline: 10px; min-height: 65px; gap: 5px; }
+  .choose-file { gap: 9px; }
+  .file-symbol { width: 32px; height: 32px; }
+  .file-copy strong { font-size: 13.5px; }
+  .file-copy { font-size: 12px; }
+  .drop-instruction, .chosen-file:has(.range-toggle) .replace-icon, .pdf-range button svg { display: none; }
+  .range-toggle { padding-inline-start: 3px; font-size: 12px; gap: 2px; }
+  .pdf-range { gap: 8px; flex-wrap: wrap; }
+  .pdf-range label { gap: 5px; }
+  .pdf-range input { width: 55px; font-size: 16px; }
+  .pdf-range button { padding-inline: 9px; }
+}
+.word-count { color: var(--muted); align-self: flex-end; font-size: 12px; font-weight: 450; }
+.info-dialog { width: min(530px, calc(100vw - 32px)); }
+.info-entry { display: flex; align-items: flex-start; gap: 15px; margin-top: 18px; }
+.info-entry > svg { flex-shrink: 0; color: var(--primary); margin-top: 1px; width: 21px; height: 21px; }
+.info-entry h3 { font-size: 17px; font-weight: 620; letter-spacing: -.02em; }
+.info-entry p { font-size: 14px; color: var(--sub); line-height: 1.55; margin-top: 4px; }
+.info-dialog .button, .info-dialog .form-error { width: 100%; margin-top: 23px; }
+@media (max-width: 630px) {
+  .dialog { max-height: calc(100dvh - 22px); border-radius: 18px; }
+  .dialog-body { padding: 21px; }
+  .dialog-head h2 { font-size: 22px; }
+  .dialog-head { margin-bottom: 19px; }
+  .editor-fields { grid-template-columns: minmax(0, 1fr); }
+  .form { gap: 15px; }
+  .field { gap: 6px; }
+  .field input:not([type='file']), .field select, .field textarea { font-size: 16px; }
+  .field textarea { height: 178px; }
+  .dialog-intro { font-size: 14px; }
+  .form-actions .button { font-size: 14px; padding-inline: 14px; }
+  .form-actions { gap: 8px; }
+  .editor-form .form-actions .primary { flex: 1; }
+  .textarea-head .link-btn { font-size: 12px; }
+  .editor-hint { font-size: 13px; }
+}
+@media (max-width: 410px) {
+  .editor-form .form-actions .secondary { display: none; }
+  .dialog-body { padding-inline: 17px; }
+  .textarea-head { flex-wrap: wrap; }
+  .info-entry { gap: 10px; }
+  .form-switch { font-size: 13px; }
+}
